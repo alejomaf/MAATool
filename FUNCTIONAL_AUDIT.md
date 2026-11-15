@@ -1,8 +1,22 @@
 # Auditoría funcional de MAATool
 
-Revisión del 7 de septiembre, actualizada el 13 de noviembre de 2026. **MAATool todavía no está completa.** Se han corregido fallos de uso y completado los flujos descritos abajo. Desde el 14 de octubre el inventario estático ya no identifica **ningún método incompleto** (antes, diez en los dos servicios de confianza). Eso no demuestra que el resto sea correcto ni cubre las limitaciones que se enumeran al final.
+Revisión del 7 de septiembre, actualizada el 15 de noviembre de 2026. **MAATool todavía no está completa.** Se han corregido fallos de uso y completado los flujos descritos abajo. Desde el 14 de octubre el inventario estático ya no identifica **ningún método incompleto** (antes, diez en los dos servicios de confianza). Eso no demuestra que el resto sea correcto ni cubre las limitaciones que se enumeran al final.
 
 La revisión incluye código de la aplicación Angular y de la API NestJS, sus pruebas, los README y la especificación y el plan históricos de `maatool-development`. El inventario local actualizado recorre 166 archivos de servicio y 109 controladores, con 588 rutas declaradas. El analizador ahora reconoce también prefijos de controlador expresados como listas. No se ha realizado una validación funcional completa con una sesión autenticada de producción. Las comprobaciones de publicación y runners se detallan a continuación; las pruebas de formularios no han cambiado datos reales.
+
+## Ramón se satura en las llamadas con muchas cámaras (15 de noviembre de 2026)
+
+**Qué pasó en la reunión 51.** El vídeo de Ramón muestra otra causa para el corte del 12 de noviembre, distinta de una caída de red. Hacia las 13:03 UTC entraron más participantes con cámara y Meet mostró a Ramón «El sistema está sometido a una carga intensiva». Desde poco antes, en la grabación ya casi no entraba sonido aunque se veía a gente hablando: por eso la transcripción acaba en el minuto 1:50. Después Meet dejó de pintar los vídeos (avatares y luego negro), dijo «Se ha perdido la conexión de red» y recargó la página con el consentimiento de Gemini. Nadie expulsó a Ramón. A esa hora no había CI ni despliegues en el servidor, y ninguno de los otros 40 contenedores registró errores de red. El contenedor del bot tenía 1,5 CPU en un servidor de 4 núcleos compartido. En esas CPU, Chromium descodifica por software la cámara de cada participante y FFmpeg graba la pantalla.
+
+**Cambios** (`maatool-api` `6bf6c8f`, `maatool-deploy` `2404570`).
+
+- Antes de entrar, Ramón abre en la sala de espera Más opciones → Ajustes → Vídeo y pone «Resolución de recepción (máxima)» en «Definición estándar (360p)» (`RAMON_GOOGLE_MEET_BROWSER_RECEIVE_RESOLUTION`: `360p` por defecto, `720p` o `auto`). Meet lo guarda en el almacenamiento local, así que una recarga dentro de la llamada lo conserva. Escape no cierra esa ventana; el bot pulsa «Cerrar cuadro de diálogo» y, como último recurso, recarga la sala de espera. Un fallo queda registrado y nunca impide entrar. Las diapositivas compartidas se verán más borrosas en la grabación.
+- La pantalla se graba a 5 imágenes por segundo en vez de 15, con un fotograma clave cada 10 s. Medido en el servidor, la grabación pasa de 0,32 a 0,13 CPU. La detección de nombres solo mira 1–2 imágenes por segundo.
+- El contenedor del bot pasa de 1,5 a 2,5 CPU.
+
+**Verificación.** Pruebas del worker (172), compilación y lint; «API CI» completo correcto. «Build & Deploy API» correcto el 15 de noviembre: el bot arrancó con 2,5 CPU. El código desplegado se ejecutó en una sala de espera real de Meet sin entrar en la llamada. Puso 360p en 2 s, la segunda vez lo dejó como estaba, cerró la ventana y el botón de entrar quedó visible.
+
+**Pendiente.** Al abrir Meet con el perfil del bot, la cuenta de Google de Ramón aparecía con la sesión cerrada («Acceder»), antes de guardar nada. El worker la detecta al empezar una captura y vuelve a iniciar sesión solo, porque tiene la contraseña y el segundo factor configurados. Esto no se ha probado ahora porque supone iniciar sesión con la contraseña real. La siguiente captura es el WP8 del 27 de noviembre. También se puede volver a aprovisionar a mano antes (`maatool-deploy/README.md`, `scripts/provision-google-meet-profile.sh`).
 
 ## Series recurrentes y reuniones en las que Ramón se queda fuera (13 de noviembre de 2026)
 
