@@ -1,8 +1,20 @@
 # Auditoría funcional de MAATool
 
-Revisión del 7 de septiembre, actualizada el 15 de noviembre de 2026. **MAATool todavía no está completa.** Se han corregido fallos de uso y completado los flujos descritos abajo. Desde el 14 de octubre el inventario estático ya no identifica **ningún método incompleto** (antes, diez en los dos servicios de confianza). Eso no demuestra que el resto sea correcto ni cubre las limitaciones que se enumeran al final.
+Revisión del 7 de septiembre, actualizada el 11 de diciembre de 2026. **MAATool todavía no está completa.** Se han corregido fallos de uso y completado los flujos descritos abajo. Desde el 14 de octubre el inventario estático ya no identifica **ningún método incompleto** (antes, diez en los dos servicios de confianza). Eso no demuestra que el resto sea correcto ni cubre las limitaciones que se enumeran al final.
 
 La revisión incluye código de la aplicación Angular y de la API NestJS, sus pruebas, los README y la especificación y el plan históricos de `maatool-development`. El inventario local actualizado recorre 166 archivos de servicio y 109 controladores, con 588 rutas declaradas. El analizador ahora reconoce también prefijos de controlador expresados como listas. No se ha realizado una validación funcional completa con una sesión autenticada de producción. Las comprobaciones de publicación y runners se detallan a continuación; las pruebas de formularios no han cambiado datos reales.
+
+## Gráficos: porcentaje en el circular, colores y total en las distribuciones (11 de diciembre de 2026)
+
+**Qué faltaba.** En los gráficos circulares el porcentaje de cada parte solo aparecía en la leyenda, en una línea gris pequeña («3 - 27.3%»), y no sobre el gráfico. Las distribuciones pintaban todas las barras con el mismo degradado azul y no mostraban el total.
+
+**Cambios** (`maatool-app` `def6e9d1`).
+
+- El anillo es más grande y grueso, con una separación fina entre partes. Cada parte de al menos el 7 % lleva su porcentaje redondeado encima; las más finas lo conservan en la leyenda y en el texto al pasar el ratón. La leyenda empieza por el porcentaje en negrita y sigue con el número; el nombre cortado se ve completo al pasar el ratón.
+- Cada categoría de una distribución tiene su color: barra sólida sobre una pista teñida del mismo tono. Una fila «Total» cierra la lista y sigue visible aunque las filas se desplacen.
+- Paleta: ocho colores en orden fijo y, a partir del noveno, un gris neutro en vez de repetir un color. El orden y los tonos de cada tema se comprobaron para daltonismo y luminosidad: el rojo y el verde ya no van seguidos; en tema oscuro el ámbar, el cian y el azul marino quedan entre dos pasos de su escala; en tema claro el violeta y el azul marino bajan un paso para que el texto blanco encima llegue a 4,5:1. Cada color tiene asignado el color de texto que se lee sobre él.
+
+**Verificación.** 47 pruebas unitarias de gráficos (nuevas para las etiquetas del circular, la leyenda, el gris a partir del noveno color y el total) y 108 recorridos de navegador de gráficos y paneles, en escritorio y móvil; compilación de producción. Capturas revisadas en escritorio y móvil con ambos temas, con los datos de ejemplo de las pruebas. «Build & Deploy WebApp» correcto el 11 de diciembre; la hoja de estilos publicada ya incluye los nuevos colores, las etiquetas del circular y el total.
 
 ## Ramón se satura en las llamadas con muchas cámaras (15 de noviembre de 2026)
 
